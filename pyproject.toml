@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mockshot"
-version = "1.0.0"
+version = "1.0.1"
 description = "Generate pixel-perfect fake screenshots of VS Code, Chrome, Safari, Terminal and hand-drawn diagrams (Merise + UML)"
 readme = "README.md"
 license = {text = "MIT"}
