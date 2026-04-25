@@ -1,0 +1,33 @@
+{
+  "os": "macos",
+  "user": "user",
+  "host": "Danys-MBP",
+  "cwd": "~",
+  "commands": [
+    {
+      "cmd": "cd ~/Documents/UCAD/Veille_Technologique/agrisenegal"
+    },
+    {
+      "cmd": "python -m pytest tests/ -v",
+      "output": [
+        "============================= test session starts ==============================",
+        "tests/test_api.py::test_health PASSED",
+        "tests/test_api.py::test_predict_valid PASSED",
+        "tests/test_api.py::test_predict_missing_field PASSED",
+        "tests/test_api.py::test_predict_invalid_value PASSED",
+        "tests/test_api.py::test_info_endpoint PASSED",
+        "tests/test_api.py::test_predict_defavorable PASSED",
+        "tests/test_api.py::test_coherence_api_modele PASSED",
+        "tests/test_model.py::test_prediction_format PASSED",
+        "============================== 8 passed in 1.50s ==============================="
+      ]
+    },
+    {
+      "cmd": "docker compose up -d",
+      "output": [
+        "Container agrisenegal-api-1  Started",
+        "Container agrisenegal-adminer-1  Started"
+      ]
+    }
+  ]
+}

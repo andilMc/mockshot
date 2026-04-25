@@ -1,0 +1,19 @@
+{
+    "prediction": "eleve",
+    "probabilites": {
+        "eleve": 0.86,
+        "faible": 0.12,
+        "moyen": 0.02
+    },
+    "confiance": 0.86,
+    "entree": {
+        "culture": "riz",
+        "region": "Casamance",
+        "saison": "hivernage",
+        "pluviometrie_mm": 1100,
+        "surface_ha": 3.0,
+        "type_sol": "argileux",
+        "irrigation": 1,
+        "engrais": 1
+    }
+}

@@ -1,0 +1,31 @@
+{
+  "participants": [
+    {"name": "Client", "type": "actor"},
+    {"name": "API Gateway", "type": "object"},
+    {"name": "AuthService", "type": "object"},
+    {"name": "UserService", "type": "object"},
+    {"name": "Database", "type": "object"},
+    {"name": "Cache", "type": "object"}
+  ],
+  "messages": [
+    {"from": "Client", "to": "API Gateway", "label": "POST /login", "type": "sync"},
+    {"from": "API Gateway", "to": "AuthService", "label": "authenticate(credentials)", "type": "sync"},
+    {"from": "AuthService", "to": "Database", "label": "SELECT user", "type": "sync"},
+    {"from": "Database", "to": "AuthService", "label": "user record", "type": "reply"},
+    {"from": "AuthService", "to": "AuthService", "label": "validate password", "type": "self"},
+    {"from": "AuthService", "to": "API Gateway", "label": "JWT token", "type": "reply"},
+    {"from": "API Gateway", "to": "Client", "label": "200 OK + token", "type": "reply"},
+    {"from": "Client", "to": "API Gateway", "label": "GET /profile", "type": "sync"},
+    {"from": "API Gateway", "to": "AuthService", "label": "verifyToken(jwt)", "type": "sync"},
+    {"from": "AuthService", "to": "API Gateway", "label": "valid, userId=42", "type": "reply"},
+    {"from": "API Gateway", "to": "Cache", "label": "get(user:42)", "type": "sync"},
+    {"from": "Cache", "to": "API Gateway", "label": "cache miss", "type": "reply"},
+    {"from": "API Gateway", "to": "UserService", "label": "getProfile(42)", "type": "sync"},
+    {"from": "UserService", "to": "Database", "label": "SELECT * FROM users WHERE id=42", "type": "sync"},
+    {"from": "Database", "to": "UserService", "label": "user data", "type": "reply"},
+    {"from": "UserService", "to": "Cache", "label": "set(user:42, data)", "type": "async"},
+    {"from": "UserService", "to": "API Gateway", "label": "profile JSON", "type": "reply"},
+    {"from": "API Gateway", "to": "Client", "label": "200 OK + profile", "type": "reply"},
+    {"from": "Client", "to": "Client", "label": "render UI", "type": "self"}
+  ]
+}

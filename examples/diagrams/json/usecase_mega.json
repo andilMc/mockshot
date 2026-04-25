@@ -1,0 +1,51 @@
+{
+  "system": "Plateforme E-Commerce",
+  "actors": [
+    {"name": "Client"},
+    {"name": "Admin"},
+    {"name": "Livreur"},
+    {"name": "Support"}
+  ],
+  "usecases": [
+    {"name": "Se connecter"},
+    {"name": "Parcourir catalogue"},
+    {"name": "Ajouter au panier"},
+    {"name": "Passer commande"},
+    {"name": "Payer en ligne"},
+    {"name": "Suivre livraison"},
+    {"name": "Laisser un avis"},
+    {"name": "Gérer produits"},
+    {"name": "Gérer utilisateurs"},
+    {"name": "Voir statistiques"},
+    {"name": "Mettre à jour statut"},
+    {"name": "Scanner colis"},
+    {"name": "Traiter réclamation"},
+    {"name": "Rembourser client"},
+    {"name": "Vérifier identité"},
+    {"name": "Envoyer notification"}
+  ],
+  "relations": [
+    {"from": "Client", "to": "Se connecter", "type": "association"},
+    {"from": "Client", "to": "Parcourir catalogue", "type": "association"},
+    {"from": "Client", "to": "Ajouter au panier", "type": "association"},
+    {"from": "Client", "to": "Passer commande", "type": "association"},
+    {"from": "Client", "to": "Payer en ligne", "type": "association"},
+    {"from": "Client", "to": "Suivre livraison", "type": "association"},
+    {"from": "Client", "to": "Laisser un avis", "type": "association"},
+    {"from": "Admin", "to": "Se connecter", "type": "association"},
+    {"from": "Admin", "to": "Gérer produits", "type": "association"},
+    {"from": "Admin", "to": "Gérer utilisateurs", "type": "association"},
+    {"from": "Admin", "to": "Voir statistiques", "type": "association"},
+    {"from": "Livreur", "to": "Se connecter", "type": "association"},
+    {"from": "Livreur", "to": "Mettre à jour statut", "type": "association"},
+    {"from": "Livreur", "to": "Scanner colis", "type": "association"},
+    {"from": "Support", "to": "Se connecter", "type": "association"},
+    {"from": "Support", "to": "Traiter réclamation", "type": "association"},
+    {"from": "Support", "to": "Rembourser client", "type": "association"},
+    {"from": "Se connecter", "to": "Vérifier identité", "type": "include"},
+    {"from": "Passer commande", "to": "Payer en ligne", "type": "include"},
+    {"from": "Passer commande", "to": "Envoyer notification", "type": "include"},
+    {"from": "Traiter réclamation", "to": "Rembourser client", "type": "extend"},
+    {"from": "Mettre à jour statut", "to": "Envoyer notification", "type": "include"}
+  ]
+}

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url(data:font/ttf;base64,{{ jetbrains_mono_b64 }}) format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url(data:font/ttf;base64,{{ jetbrains_mono_bold_b64 }}) format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+    width: {{ width }}px;
+    height: {{ height }}px;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+}
+
+/* ════════════════════════════════════════════════════════════
+   LINUX — GNOME Terminal (Ubuntu 22.04+ style)
+   ════════════════════════════════════════════════════════════ */
+{% if os_type == "linux" %}
+body { background: #300a24; }
+
+.titlebar {
+    height: 38px;
+    background: #2d2d2d;
+    display: flex;
+    align-items: center;
+    position: relative;
+    border-bottom: 1px solid #1a1a1a;
+}
+
+/* Left: terminal icon */
+.gnome-left {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+}
+.gnome-terminal-icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #deddda;
+}
+.gnome-terminal-icon svg { width: 18px; height: 18px; }
+
+/* Center: title */
+.titlebar-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #deddda;
+    font-size: 11px;
+    font-family: 'Cantarell', 'Ubuntu', system-ui, sans-serif;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Right: search, hamburger, minimize, maximize/restore, close */
+.gnome-buttons {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 0;
+    align-items: center;
+}
+.gnome-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #deddda;
+}
+.gnome-btn svg { width: 14px; height: 14px; }
+.gnome-close {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #deddda;
+}
+.gnome-close svg { width: 14px; height: 14px; }
+
+/* Terminal body */
+.terminal-content { background: #300a24; color: #d3d7cf; }
+.prompt-user { color: #8ae234; font-weight: bold; }
+.prompt-sep { color: #d3d7cf; }
+.prompt-path { color: #729fcf; font-weight: bold; }
+.prompt-symbol { color: #d3d7cf; }
+.cmd-text { color: #eeeeec; }
+.output { color: #d3d7cf; }
+.success { color: #8ae234; }
+.error { color: #ef2929; }
+.scrollbar-track { background: #300a24; }
+.scrollbar-thumb { background: rgba(85,85,85,0.47); }
+
+/* ════════════════════════════════════════════════════════════
+   macOS — Terminal.app (light titlebar, dark body)
+   ════════════════════════════════════════════════════════════ */
+{% elif os_type == "macos" %}
+body { background: #282828; }
+
+.titlebar {
+    height: 28px;
+    background: linear-gradient(to bottom, #e8e6e3, #d6d2ce);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-bottom: 1px solid #b3b0ac;
+}
+
+/* Traffic lights */
+.traffic-lights {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 8px;
+}
+.traffic-light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    position: relative;
+}
+.tl-close { background: #ff5f57; }
+.tl-minimize { background: #febc2e; }
+.tl-maximize { background: #28c840; }
+.traffic-light::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.12);
+}
+
+/* Title: icon + "user — -bash — 80×24" */
+.titlebar-title {
+    color: #4d4d4d;
+    font-size: 13px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.titlebar-title svg { width: 14px; height: 14px; }
+
+/* Terminal body */
+.terminal-content { background: #282828; color: #d0d0d0; }
+.prompt-user { color: #d0d0d0; font-weight: bold; }
+.prompt-sep { color: #d0d0d0; }
+.prompt-path { color: #d0d0d0; font-weight: bold; }
+.prompt-symbol { color: #d0d0d0; }
+.cmd-text { color: #ffffff; }
+.output { color: #d0d0d0; }
+.success { color: #8ae234; }
+.error { color: #ef2929; }
+.scrollbar-track { background: #282828; }
+.scrollbar-thumb { background: rgba(255,255,255,0.15); }
+
+/* Cursor block */
+.cursor-block {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: #d0d0d0;
+    vertical-align: text-bottom;
+}
+
+/* ════════════════════════════════════════════════════════════
+   WINDOWS — Windows Terminal (PowerShell dark)
+   ════════════════════════════════════════════════════════════ */
+{% elif os_type == "windows" %}
+body { background: #0c0c0c; }
+
+.titlebar {
+    height: 34px;
+    background: #1f1f1f;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+/* Tab chevron dropdown */
+.wt-dropdown {
+    width: 32px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    flex-shrink: 0;
+}
+.wt-dropdown svg { width: 12px; height: 12px; }
+
+/* Active tab */
+.wt-tab {
+    height: 34px;
+    background: #0c0c0c;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: #cccccc;
+    font-size: 12px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    gap: 8px;
+    position: relative;
+}
+.wt-tab-icon {
+    display: flex;
+    align-items: center;
+}
+.wt-tab-icon svg { width: 14px; height: 14px; }
+.wt-tab-title { white-space: nowrap; }
+.wt-tab-close {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    color: #999;
+}
+.wt-tab-close svg { width: 9px; height: 9px; }
+
+/* New tab + button */
+.wt-newtab {
+    width: 30px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+}
+.wt-newtab svg { width: 14px; height: 14px; }
+
+.titlebar-title {
+    color: #cccccc;
+    font-size: 12px;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Window controls */
+.titlebar-buttons {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 34px;
+    display: flex;
+}
+.titlebar-btn-win {
+    width: 46px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+}
+.titlebar-btn-win svg { width: 10px; height: 10px; }
+
+/* Terminal body */
+.terminal-content { background: #0c0c0c; color: #cccccc; }
+.prompt-user { color: #cccccc; font-weight: bold; }
+.prompt-sep { color: #cccccc; }
+.prompt-path { color: #cccccc; font-weight: bold; }
+.prompt-symbol { color: #cccccc; }
+.cmd-text { color: #ffffff; }
+.output { color: #cccccc; }
+.success { color: #8ae234; }
+.error { color: #ef2929; }
+.scrollbar-track { background: #0c0c0c; }
+.scrollbar-thumb { background: rgba(85,85,85,0.47); }
+{% endif %}
+
+/* ════════════════════════════════════════════════════════════
+   SHARED — Terminal body + scrollbar
+   ════════════════════════════════════════════════════════════ */
+.terminal-wrapper {
+    display: flex;
+    height: calc({{ height }}px - {% if os_type == "macos" %}28{% elif os_type == "windows" %}34{% else %}38{% endif %}px);
+}
+.terminal-content {
+    flex: 1;
+    padding: 4px 8px;
+    font-size: 13px;
+    line-height: 19px;
+    overflow: hidden;
+}
+.scrollbar {
+    width: 8px;
+    position: relative;
+}
+.scrollbar-track {
+    position: absolute;
+    top: 0;
+    right: 2px;
+    width: 8px;
+    height: 100%;
+}
+.scrollbar-thumb {
+    width: 6px;
+    margin: 2px 1px;
+    border-radius: 3px;
+    height: {{ scrollbar_height }}px;
+}
+.line { white-space: pre; }
+</style>
+</head>
+<body>
+
+<!-- ═══════ TITLEBAR ═══════ -->
+<div class="titlebar">
+
+{% if os_type == "macos" %}
+    <!-- ── macOS: traffic lights + centered title ── -->
+    <div class="traffic-lights">
+        <div class="traffic-light tl-close"></div>
+        <div class="traffic-light tl-minimize"></div>
+        <div class="traffic-light tl-maximize"></div>
+    </div>
+    <span class="titlebar-title">
+        <!-- Lock/terminal icon -->
+        <svg viewBox="0 0 16 16" fill="#4d4d4d">
+            <path d="M3 4v8h10V4H3zm9 7H4V5h8v6zM7 7h2v2H7V7z"/>
+        </svg>
+        {{ user }} — -bash — 80×24
+    </span>
+
+{% elif os_type == "windows" %}
+    <!-- ── Windows Terminal: chevron + tab + new tab ── -->
+    <div class="wt-dropdown">
+        <svg viewBox="0 0 12 12" fill="none">
+            <path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    <div class="wt-tab">
+        <div class="wt-tab-icon">
+            <svg viewBox="0 0 16 16" fill="#cccccc">
+                <path d="M6 9l4-3-4-3v6zm10-7v12H0V2h16zm-1 1H1v10h14V3z"/>
+            </svg>
+        </div>
+        <span class="wt-tab-title">Windows PowerShell</span>
+        <div class="wt-tab-close">
+            <svg viewBox="0 0 10 10" fill="none">
+                <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+    <div class="wt-newtab">
+        <svg viewBox="0 0 14 14" fill="none">
+            <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </div>
+    <div class="titlebar-buttons">
+        <div class="titlebar-btn-win">
+            <svg viewBox="0 0 10 1"><rect fill="currentColor" width="10" height="1"/></svg>
+        </div>
+        <div class="titlebar-btn-win">
+            <svg viewBox="0 0 10 10"><rect fill="none" stroke="currentColor" stroke-width="1" x="0.5" y="0.5" width="9" height="9"/></svg>
+        </div>
+        <div class="titlebar-btn-win close">
+            <svg viewBox="0 0 10 10" fill="none">
+                <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" stroke-width="1.2"/>
+            </svg>
+        </div>
+    </div>
+
+{% else %}
+    <!-- ── Linux/GNOME: terminal icon left, title center, buttons right ── -->
+    <div class="gnome-left">
+        <div class="gnome-terminal-icon">
+            <!-- GNOME terminal icon (simplified) -->
+            <svg viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="2" width="14" height="12" rx="1.5" stroke="#deddda" stroke-width="1.2" fill="none"/>
+                <path d="M4 6l3 2.5L4 11" stroke="#deddda" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <line x1="8.5" y1="11" x2="12" y2="11" stroke="#deddda" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+    <span class="titlebar-title">{{ user }}@{{ host }}: {{ cwd }}</span>
+    <div class="gnome-buttons">
+        <!-- Search -->
+        <div class="gnome-btn">
+            <svg viewBox="0 0 16 16" fill="none">
+                <circle cx="7" cy="7" r="4.5" stroke="#deddda" stroke-width="1.3"/>
+                <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="#deddda" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <!-- Hamburger menu -->
+        <div class="gnome-btn">
+            <svg viewBox="0 0 16 16" fill="none">
+                <line x1="2" y1="4" x2="14" y2="4" stroke="#deddda" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="2" y1="8" x2="14" y2="8" stroke="#deddda" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="2" y1="12" x2="14" y2="12" stroke="#deddda" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <!-- Minimize -->
+        <div class="gnome-btn">
+            <svg viewBox="0 0 14 14" fill="none">
+                <line x1="3" y1="7" x2="11" y2="7" stroke="#deddda" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <!-- Maximize/Restore -->
+        <div class="gnome-btn">
+            <svg viewBox="0 0 14 14" fill="none">
+                <rect x="3" y="3" width="8" height="8" rx="1" stroke="#deddda" stroke-width="1.2" fill="none"/>
+            </svg>
+        </div>
+        <!-- Close -->
+        <div class="gnome-close">
+            <svg viewBox="0 0 14 14" fill="none">
+                <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="#deddda" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+{% endif %}
+</div>
+
+<!-- ═══════ TERMINAL BODY ═══════ -->
+<div class="terminal-wrapper">
+    <div class="terminal-content">
+{%- for block in blocks %}
+{%- if block.command is not none %}
+<div class="line">{% if os_type == "windows" %}<span class="prompt-path">PS C:\Users\{{ user }}&gt; </span><span class="cmd-text">{{ block.command }}</span>{% elif os_type == "macos" %}<span class="prompt-user">{{ host }}:{{ cwd }}</span> <span class="prompt-path">{{ user }}</span><span class="prompt-symbol">$ </span><span class="cmd-text">{{ block.command }}</span>{% else %}<span class="prompt-user">{{ user }}@{{ host }}</span><span class="prompt-sep">:</span><span class="prompt-path">{{ cwd }}</span><span class="prompt-symbol">$ </span><span class="cmd-text">{{ block.command }}</span>{% endif %}</div>
+{%- endif %}
+{%- for line in block.output %}
+<div class="line {{ line.css_class }}">{{ line.text }}</div>
+{%- endfor %}
+{%- endfor %}
+    </div>
+    <div class="scrollbar">
+        <div class="scrollbar-track">
+            <div class="scrollbar-thumb"></div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

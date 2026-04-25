@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {"name": "Load Balancer", "stereotype": "server", "artifacts": ["nginx.conf", "ssl-cert.pem"]},
+    {"name": "Web Server 1", "stereotype": "server", "artifacts": ["frontend.war", "static-assets"]},
+    {"name": "Web Server 2", "stereotype": "server", "artifacts": ["frontend.war", "static-assets"]},
+    {"name": "App Server", "stereotype": "server", "artifacts": ["api.jar", "config.yml", "logback.xml"]},
+    {"name": "Cache Server", "stereotype": "server", "artifacts": ["Redis"]},
+    {"name": "Database Primary", "stereotype": "database", "artifacts": ["PostgreSQL", "pg_hba.conf"]},
+    {"name": "Database Replica", "stereotype": "database", "artifacts": ["PostgreSQL"]},
+    {"name": "Client Browser", "stereotype": "device"}
+  ],
+  "connections": [
+    {"from": "Client Browser", "to": "Load Balancer", "label": "HTTPS"},
+    {"from": "Load Balancer", "to": "Web Server 1", "label": "HTTP/8080"},
+    {"from": "Load Balancer", "to": "Web Server 2", "label": "HTTP/8080"},
+    {"from": "Web Server 1", "to": "App Server", "label": "REST/JSON"},
+    {"from": "Web Server 2", "to": "App Server", "label": "REST/JSON"},
+    {"from": "App Server", "to": "Cache Server", "label": "TCP/6379"},
+    {"from": "App Server", "to": "Database Primary", "label": "JDBC"},
+    {"from": "Database Primary", "to": "Database Replica", "label": "Replication"}
+  ]
+}

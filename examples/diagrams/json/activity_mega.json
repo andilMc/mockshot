@@ -1,0 +1,40 @@
+{
+  "nodes": [
+    {"name": "start", "type": "initial"},
+    {"name": "Recevoir commande", "type": "action"},
+    {"name": "Valider paiement", "type": "action"},
+    {"name": "Paiement OK?", "type": "decision"},
+    {"name": "Notifier client erreur", "type": "action"},
+    {"name": "fork1", "type": "fork"},
+    {"name": "Vérifier stock", "type": "action"},
+    {"name": "Générer facture", "type": "action"},
+    {"name": "join1", "type": "join"},
+    {"name": "Stock disponible?", "type": "decision"},
+    {"name": "Préparer colis", "type": "action"},
+    {"name": "Commander fournisseur", "type": "action"},
+    {"name": "Attendre réception", "type": "action"},
+    {"name": "Expédier", "type": "action"},
+    {"name": "Envoyer confirmation", "type": "action"},
+    {"name": "end", "type": "final"}
+  ],
+  "flows": [
+    {"from": "start", "to": "Recevoir commande"},
+    {"from": "Recevoir commande", "to": "Valider paiement"},
+    {"from": "Valider paiement", "to": "Paiement OK?"},
+    {"from": "Paiement OK?", "to": "fork1", "label": "oui"},
+    {"from": "Paiement OK?", "to": "Notifier client erreur", "label": "non"},
+    {"from": "Notifier client erreur", "to": "end"},
+    {"from": "fork1", "to": "Vérifier stock"},
+    {"from": "fork1", "to": "Générer facture"},
+    {"from": "Vérifier stock", "to": "join1"},
+    {"from": "Générer facture", "to": "join1"},
+    {"from": "join1", "to": "Stock disponible?"},
+    {"from": "Stock disponible?", "to": "Préparer colis", "label": "oui"},
+    {"from": "Stock disponible?", "to": "Commander fournisseur", "label": "non"},
+    {"from": "Commander fournisseur", "to": "Attendre réception"},
+    {"from": "Attendre réception", "to": "Préparer colis"},
+    {"from": "Préparer colis", "to": "Expédier"},
+    {"from": "Expédier", "to": "Envoyer confirmation"},
+    {"from": "Envoyer confirmation", "to": "end"}
+  ]
+}

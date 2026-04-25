@@ -1,0 +1,31 @@
+{
+  "actors": [
+    {"name": "Client"},
+    {"name": "Fournisseur"},
+    {"name": "Banque"},
+    {"name": "Transporteur"},
+    {"name": "Administration"}
+  ],
+  "domains": [
+    {"name": "Gestion Commandes"},
+    {"name": "Gestion Stock"},
+    {"name": "Comptabilité"},
+    {"name": "Service Client"}
+  ],
+  "flows": [
+    {"from": "Client", "to": "Gestion Commandes", "label": "Passer commande"},
+    {"from": "Gestion Commandes", "to": "Client", "label": "Confirmation"},
+    {"from": "Gestion Commandes", "to": "Gestion Stock", "label": "Vérifier stock"},
+    {"from": "Gestion Stock", "to": "Fournisseur", "label": "Réapprovisionner"},
+    {"from": "Fournisseur", "to": "Gestion Stock", "label": "Livraison marchandise"},
+    {"from": "Gestion Commandes", "to": "Comptabilité", "label": "Facturation"},
+    {"from": "Comptabilité", "to": "Banque", "label": "Paiement"},
+    {"from": "Banque", "to": "Comptabilité", "label": "Confirmation paiement"},
+    {"from": "Gestion Commandes", "to": "Transporteur", "label": "Expédition"},
+    {"from": "Transporteur", "to": "Client", "label": "Livraison"},
+    {"from": "Client", "to": "Service Client", "label": "Réclamation"},
+    {"from": "Service Client", "to": "Gestion Commandes", "label": "Retour produit"},
+    {"from": "Comptabilité", "to": "Administration", "label": "Déclaration fiscale"},
+    {"from": "Service Client", "to": "Client", "label": "Réponse"}
+  ]
+}

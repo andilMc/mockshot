@@ -1,0 +1,87 @@
+{
+  "tables": [
+    {
+      "name": "client",
+      "columns": [
+        {"name": "id_client", "type": "INT", "pk": true},
+        {"name": "nom", "type": "VARCHAR(100)"},
+        {"name": "prenom", "type": "VARCHAR(100)"},
+        {"name": "email", "type": "VARCHAR(255)"},
+        {"name": "telephone", "type": "VARCHAR(20)"}
+      ]
+    },
+    {
+      "name": "commande",
+      "columns": [
+        {"name": "id_commande", "type": "INT", "pk": true},
+        {"name": "date_commande", "type": "DATE"},
+        {"name": "statut", "type": "VARCHAR(50)"},
+        {"name": "id_client", "type": "INT", "fk": "client"}
+      ]
+    },
+    {
+      "name": "produit",
+      "columns": [
+        {"name": "id_produit", "type": "INT", "pk": true},
+        {"name": "nom", "type": "VARCHAR(200)"},
+        {"name": "prix_unitaire", "type": "DECIMAL(10,2)"},
+        {"name": "id_categorie", "type": "INT", "fk": "categorie"}
+      ]
+    },
+    {
+      "name": "ligne_commande",
+      "columns": [
+        {"name": "id_ligne", "type": "INT", "pk": true},
+        {"name": "quantite", "type": "INT"},
+        {"name": "prix_total", "type": "DECIMAL(10,2)"},
+        {"name": "id_commande", "type": "INT", "fk": "commande"},
+        {"name": "id_produit", "type": "INT", "fk": "produit"}
+      ]
+    },
+    {
+      "name": "categorie",
+      "columns": [
+        {"name": "id_categorie", "type": "INT", "pk": true},
+        {"name": "nom", "type": "VARCHAR(100)"},
+        {"name": "description", "type": "TEXT"}
+      ]
+    },
+    {
+      "name": "adresse",
+      "columns": [
+        {"name": "id_adresse", "type": "INT", "pk": true},
+        {"name": "rue", "type": "VARCHAR(255)"},
+        {"name": "ville", "type": "VARCHAR(100)"},
+        {"name": "code_postal", "type": "VARCHAR(10)"},
+        {"name": "id_client", "type": "INT", "fk": "client"}
+      ]
+    },
+    {
+      "name": "fournisseur",
+      "columns": [
+        {"name": "id_fournisseur", "type": "INT", "pk": true},
+        {"name": "raison_sociale", "type": "VARCHAR(200)"},
+        {"name": "contact", "type": "VARCHAR(100)"}
+      ]
+    },
+    {
+      "name": "approvisionnement",
+      "columns": [
+        {"name": "id_appro", "type": "INT", "pk": true},
+        {"name": "date_livraison", "type": "DATE"},
+        {"name": "quantite", "type": "INT"},
+        {"name": "id_fournisseur", "type": "INT", "fk": "fournisseur"},
+        {"name": "id_produit", "type": "INT", "fk": "produit"}
+      ]
+    }
+  ],
+  "references": [
+    {"from": "commande", "from_col": "id_client", "to": "client", "to_col": "id_client", "type": "N:1"},
+    {"from": "ligne_commande", "from_col": "id_commande", "to": "commande", "to_col": "id_commande", "type": "N:1"},
+    {"from": "ligne_commande", "from_col": "id_produit", "to": "produit", "to_col": "id_produit", "type": "N:1"},
+    {"from": "produit", "from_col": "id_categorie", "to": "categorie", "to_col": "id_categorie", "type": "N:1"},
+    {"from": "adresse", "from_col": "id_client", "to": "client", "to_col": "id_client", "type": "N:1"},
+    {"from": "approvisionnement", "from_col": "id_fournisseur", "to": "fournisseur", "to_col": "id_fournisseur", "type": "N:1"},
+    {"from": "approvisionnement", "from_col": "id_produit", "to": "produit", "to_col": "id_produit", "type": "N:1"}
+  ]
+}

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url(data:font/ttf;base64,{{ jetbrains_mono_b64 }}) format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url(data:font/ttf;base64,{{ jetbrains_mono_bold_b64 }}) format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'codicon';
+    src: url(data:font/ttf;base64,{{ codicon_b64 }}) format('truetype');
+}
+
+/* ── Codicon icon font ── */
+.codicon {
+    font-family: 'codicon';
+    font-size: 16px;
+    font-style: normal;
+    font-weight: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    display: inline-block;
+    line-height: 1;
+    vertical-align: middle;
+}
+.codicon-files:before { content: "\eaf0"; }
+.codicon-search:before { content: "\ea6d"; }
+.codicon-source-control:before { content: "\ea68"; }
+.codicon-debug-alt:before { content: "\eb91"; }
+.codicon-extensions:before { content: "\eae6"; }
+.codicon-git-branch:before { content: "\ec6f"; }
+.codicon-error:before { content: "\ea87"; }
+.codicon-warning:before { content: "\ea6c"; }
+.codicon-bell:before { content: "\eaa2"; }
+.codicon-bell-dot:before { content: "\eaa3"; }
+.codicon-chrome-minimize:before { content: "\eaba"; }
+.codicon-chrome-maximize:before { content: "\eab9"; }
+.codicon-chrome-close:before { content: "\eab8"; }
+.codicon-close:before { content: "\ea76"; }
+.codicon-chevron-right:before { content: "\eab6"; }
+.codicon-chevron-down:before { content: "\eab4"; }
+.codicon-check:before { content: "\eab2"; }
+.codicon-account:before { content: "\eb99"; }
+.codicon-settings-gear:before { content: "\eb51"; }
+.codicon-remote:before { content: "\eb64"; }
+.codicon-layout:before { content: "\ec0f"; }
+.codicon-feedback:before { content: "\eb96"; }
+.codicon-info:before { content: "\ea74"; }
+.codicon-copilot:before { content: "\ec94"; }
+.codicon-testing-run-icon:before { content: "\ebe2"; }
+
+/* ── Reset ── */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+    width: {{ width }}px;
+    height: {{ height }}px;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', 'Ubuntu', 'Droid Sans', sans-serif;
+    background: #1e1e1e;
+    color: #cccccc;
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ════════════════════════════════════════
+   TITLEBAR — 30px, matches real VS Code
+   ════════════════════════════════════════ */
+.titlebar {
+    height: 30px;
+    background: #3c3c3c;
+    display: flex;
+    align-items: center;
+    position: relative;
+    user-select: none;
+    -webkit-app-region: drag;
+    border-bottom: 1px solid #2b2b2b;
+}
+.titlebar-left {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    z-index: 1;
+    flex-shrink: 0;
+}
+.titlebar-logo {
+    width: 16px;
+    height: 16px;
+    margin: 0 8px 0 8px;
+    flex-shrink: 0;
+}
+.titlebar-menu {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+.menubar-item {
+    color: #cccccc;
+    font-size: 13px;
+    padding: 0 8px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    cursor: default;
+    white-space: nowrap;
+}
+.titlebar-center {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #7a7a7a;
+    font-size: 13px;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 350px;
+}
+.titlebar-buttons {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 30px;
+    display: flex;
+    z-index: 1;
+}
+.titlebar-btn {
+    width: 46px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cccccc;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* ════════════════════════════════════════
+   TAB BAR — 35px, with top highlight
+   ════════════════════════════════════════ */
+.tabbar-wrapper {
+    display: flex;
+    height: 35px;
+    background: #252526;
+}
+.tabbar {
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    flex: 1;
+}
+.tab {
+    height: 35px;
+    background: #2d2d2d;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    color: #969696;
+    font-size: 13px;
+    border-right: 1px solid #252526;
+    border-top: 1px solid transparent;
+    min-width: 0;
+    max-width: 200px;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+.tab.active {
+    background: #1e1e1e;
+    color: #ffffff;
+    border-top: 1px solid #007acc;
+}
+.tab-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+.tab-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+.tab-close {
+    margin-left: 6px;
+    font-size: 14px;
+    opacity: 0;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+}
+.tab.active .tab-close { opacity: 0.6; }
+.tab-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 8px;
+}
+
+/* ════════════════════════════════════════
+   BREADCRUMBS — 22px
+   ════════════════════════════════════════ */
+.breadcrumbs {
+    height: 22px;
+    background: #1e1e1e;
+    display: flex;
+    align-items: center;
+    padding: 0 12px 0 16px;
+    font-size: 12px;
+    color: #a0a0a0;
+    overflow: hidden;
+}
+.breadcrumb-item {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+.breadcrumb-sep {
+    margin: 0 2px;
+    font-family: 'codicon';
+    font-size: 14px;
+    color: #6e6e6e;
+}
+.breadcrumb-sep:before { content: "\eab6"; }
+
+/* ════════════════════════════════════════
+   MAIN LAYOUT
+   ════════════════════════════════════════ */
+.main {
+    display: flex;
+    /* titlebar(30) + statusbar(22) = 52 */
+    height: calc({{ height }}px - 52px);
+    overflow: hidden;
+}
+
+/* ── Right panel: tabs + breadcrumbs + editor ── */
+.right-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ════════════════════════════════════════
+   ACTIVITY BAR — 48px wide, left icons
+   ════════════════════════════════════════ */
+.activity-bar {
+    width: 48px;
+    background: #333333;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    justify-content: space-between;
+    border-right: 1px solid #2b2b2b;
+}
+.activity-bar-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+.activity-bar-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 4px;
+}
+.activity-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #858585;
+    font-size: 24px;
+    position: relative;
+    cursor: pointer;
+}
+.activity-icon.active {
+    color: #ffffff;
+}
+.activity-icon.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #ffffff;
+}
+
+/* ════════════════════════════════════════
+   SIDEBAR — Explorer panel, 230px
+   ════════════════════════════════════════ */
+.sidebar {
+    width: 230px;
+    background: #252526;
+    border-right: 1px solid #1e1e1e;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+.sidebar-header {
+    height: 35px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    color: #bbbbbb;
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    flex-shrink: 0;
+}
+.tree-section {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.tree-section-header {
+    display: flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 0 0 8px;
+    color: #cccccc;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: #252526;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+}
+.tree-section-header .codicon {
+    font-size: 14px;
+    margin-right: 2px;
+}
+.tree-items {
+    overflow: hidden;
+    flex: 1;
+}
+.tree-item {
+    display: flex;
+    align-items: center;
+    height: 22px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 13px;
+    color: #cccccc;
+    padding-right: 12px;
+    position: relative;
+}
+.tree-item:hover {
+    background: rgba(255,255,255,0.04);
+}
+.tree-item.active {
+    background: #094771;
+    color: #ffffff;
+}
+
+/* ── Sidebar indent guides ── */
+.tree-item-indent {
+    flex-shrink: 0;
+    position: relative;
+    height: 100%;
+    display: flex;
+}
+.indent-guide {
+    width: 12px;
+    height: 100%;
+    position: relative;
+    flex-shrink: 0;
+}
+.indent-guide::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #585858;
+    opacity: 0.35;
+}
+.tree-item.active .indent-guide::before {
+    background: #858585;
+    opacity: 0.5;
+}
+
+.tree-item-chevron {
+    width: 16px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.tree-item-chevron .codicon {
+    font-size: 14px;
+    color: #c5c5c5;
+}
+.tree-item-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+.tree-item-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ════════════════════════════════════════
+   EDITOR AREA
+   ════════════════════════════════════════ */
+.editor-area {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    background: #1e1e1e;
+    min-height: 0;
+}
+.editor {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+.editor-content {
+    display: flex;
+    padding-top: 0;
+}
+
+/* ── Line numbers (gutter) ── */
+.line-numbers {
+    width: 60px;
+    text-align: right;
+    padding-right: 16px;
+    padding-top: 0;
+    color: #858585;
+    font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 20px;
+    user-select: none;
+    flex-shrink: 0;
+}
+.line-number {
+    height: 20px;
+    position: relative;
+}
+.line-number.active-line {
+    color: #c6c6c6;
+}
+
+/* ── Code area ── */
+.code-area {
+    flex: 1;
+    padding-left: 0;
+    padding-top: 0;
+    overflow: hidden;
+    position: relative;
+}
+.code-area pre {
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+}
+.code-area code {
+    font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    tab-size: 4;
+}
+
+/* ── Active line highlight ── */
+.active-line-highlight {
+    position: absolute;
+    top: {{ (active_line - first_line_num) * 20 }}px;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: #2a2d2e;
+    pointer-events: none;
+    z-index: 0;
+}
+.active-line-gutter-highlight {
+    position: absolute;
+    top: {{ (active_line - first_line_num) * 20 }}px;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: #2a2d2e;
+    pointer-events: none;
+}
+
+/* ── Editor indent guides ── */
+.editor-indent-guides {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+.editor-indent-guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.05);
+}
+.editor-indent-guide.active {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ════════════════════════════════════════
+   MINIMAP — realistic colored blocks
+   ════════════════════════════════════════ */
+.minimap {
+    width: 65px;
+    background: #1e1e1e;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    padding: 0;
+    border-left: 1px solid rgba(255,255,255,0.04);
+}
+.minimap-viewport {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 80px;
+    background: rgba(100,100,100,0.15);
+    pointer-events: none;
+    z-index: 2;
+}
+.minimap-canvas {
+    position: absolute;
+    top: 0;
+    left: 8px;
+    right: 8px;
+    pointer-events: none;
+}
+.minimap-line {
+    height: 3px;
+    margin-bottom: 0;
+    display: flex;
+    gap: 1px;
+    align-items: center;
+    padding-left: 2px;
+}
+.minimap-block {
+    height: 2px;
+    border-radius: 0;
+    flex-shrink: 0;
+    opacity: 0.65;
+}
+
+/* ════════════════════════════════════════
+   SCROLLBAR
+   ════════════════════════════════════════ */
+.scroll-decoration {
+    position: absolute;
+    top: 0;
+    right: 66px;
+    width: 14px;
+    height: 100%;
+    pointer-events: none;
+}
+.scrollbar-thumb {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 60px;
+    background: rgba(121,121,121,0.4);
+    border-radius: 0;
+}
+
+/* ════════════════════════════════════════
+   STATUS BAR — 22px, #007acc
+   ════════════════════════════════════════ */
+.statusbar {
+    height: 22px;
+    background: #007acc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    color: #ffffff;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+.statusbar-left, .statusbar-right {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+.statusbar-item {
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    cursor: default;
+    height: 100%;
+    padding: 0 5px;
+    font-size: 12px;
+}
+.statusbar-item .codicon {
+    font-size: 14px;
+}
+.statusbar-remote {
+    background: rgba(22, 130, 93, 0.85);
+    padding: 0 5px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    margin-left: -6px;
+}
+.statusbar-remote .codicon {
+    font-size: 14px;
+}
+
+/* ════════════════════════════════════════
+   highlight.js — VS Code Dark+ exact colors
+   ════════════════════════════════════════ */
+.hljs { background: transparent !important; color: #d4d4d4; }
+.hljs-keyword { color: #569cd6; }
+.hljs-built_in { color: #4ec9b0; }
+.hljs-type { color: #4ec9b0; }
+.hljs-literal { color: #569cd6; }
+.hljs-number { color: #b5cea8; }
+.hljs-string { color: #ce9178; }
+.hljs-comment { color: #6a9955; font-style: italic; }
+.hljs-doctag { color: #608b4e; }
+.hljs-function { color: #dcdcaa; }
+.hljs-params { color: #d4d4d4; }
+.hljs-title { color: #dcdcaa; }
+.hljs-title.function_ { color: #dcdcaa; }
+.hljs-class .hljs-title { color: #4ec9b0; }
+.hljs-attr { color: #9cdcfe; }
+.hljs-variable { color: #9cdcfe; }
+.hljs-property { color: #9cdcfe; }
+.hljs-meta { color: #569cd6; }
+.hljs-meta .hljs-keyword { color: #569cd6; }
+.hljs-selector-tag { color: #d7ba7d; }
+.hljs-selector-class { color: #d7ba7d; }
+.hljs-selector-id { color: #d7ba7d; }
+.hljs-regexp { color: #d16969; }
+.hljs-symbol { color: #b5cea8; }
+.hljs-template-variable { color: #9cdcfe; }
+.hljs-subst { color: #d4d4d4; }
+.hljs-operator { color: #d4d4d4; }
+.hljs-punctuation { color: #d4d4d4; }
+.hljs-tag { color: #569cd6; }
+.hljs-name { color: #569cd6; }
+.hljs-tag .hljs-attr { color: #9cdcfe; }
+.hljs-tag .hljs-string { color: #ce9178; }
+.hljs-decorator { color: #dcdcaa; }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/vs2015.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+
+<!-- TITLEBAR -->
+<div class="titlebar">
+    <div class="titlebar-left">
+        <img class="titlebar-logo" src="{{ vscode_logo }}" alt="">
+        <div class="titlebar-menu">
+            {% for menu in ["File", "Edit", "Selection", "View", "Go", "Run", "Terminal", "Help"] %}
+            <span class="menubar-item">{{ menu }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    <span class="titlebar-center">{{ filename }}{% if root_name %} — {{ root_name }}{% endif %} — Visual Studio Code</span>
+    <div class="titlebar-buttons">
+        <div class="titlebar-btn"><span class="codicon codicon-chrome-minimize"></span></div>
+        <div class="titlebar-btn"><span class="codicon codicon-chrome-maximize"></span></div>
+        <div class="titlebar-btn close"><span class="codicon codicon-chrome-close"></span></div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+    <!-- ACTIVITY BAR -->
+    <div class="activity-bar">
+        <div class="activity-bar-top">
+            <div class="activity-icon {{ 'active' if show_sidebar else '' }}"><span class="codicon codicon-files"></span></div>
+            <div class="activity-icon"><span class="codicon codicon-search"></span></div>
+            <div class="activity-icon"><span class="codicon codicon-source-control"></span></div>
+            <div class="activity-icon"><span class="codicon codicon-debug-alt"></span></div>
+            <div class="activity-icon"><span class="codicon codicon-extensions"></span></div>
+        </div>
+        <div class="activity-bar-bottom">
+            <div class="activity-icon"><span class="codicon codicon-account"></span></div>
+            <div class="activity-icon"><span class="codicon codicon-settings-gear"></span></div>
+        </div>
+    </div>
+
+    {% if show_sidebar %}
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">Explorer</div>
+        <div class="tree-section">
+            <div class="tree-section-header"><span class="codicon codicon-chevron-down"></span> {{ root_name | upper }}</div>
+            <div class="tree-items">
+                {% for item in tree_data %}
+                <div class="tree-item {{ 'active' if item.is_active else '' }}">
+                    <span class="tree-item-indent" style="width: {{ 8 + item.depth * 12 }}px;">
+                        {% for d in range(item.depth) %}
+                        <span class="indent-guide"></span>
+                        {% endfor %}
+                    </span>
+                    <span class="tree-item-chevron">
+                        {% if item.has_chevron %}
+                        <span class="codicon {{ 'codicon-chevron-down' if item.is_open else 'codicon-chevron-right' }}"></span>
+                        {% endif %}
+                    </span>
+                    <img class="tree-item-icon" src="{{ item.icon }}">
+                    <span class="tree-item-name">{{ item.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <!-- Outline section (collapsed) -->
+        <div class="tree-section" style="flex: 0;">
+            <div class="tree-section-header"><span class="codicon codicon-chevron-right"></span> Outline</div>
+        </div>
+        <!-- Timeline section (collapsed) -->
+        <div class="tree-section" style="flex: 0;">
+            <div class="tree-section-header"><span class="codicon codicon-chevron-right"></span> Timeline</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- RIGHT PANEL: tabs + breadcrumbs + editor -->
+    <div class="right-panel">
+        <!-- TAB BAR -->
+        <div class="tabbar-wrapper">
+            <div class="tabbar">
+                {% for tab in tab_list %}
+                <div class="tab {{ 'active' if tab.active else '' }}">
+                    <img class="tab-icon" src="{{ tab.icon }}">
+                    <span class="tab-name">{{ tab.name }}</span>
+                    <span class="tab-close"><span class="codicon codicon-close"></span></span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- BREADCRUMBS -->
+        <div class="breadcrumbs">
+            {% for crumb in breadcrumbs %}
+            {% if not loop.first %}<span class="breadcrumb-sep"></span>{% endif %}
+            <span class="breadcrumb-item"><img style="width:14px;height:14px;margin-right:3px;vertical-align:middle;" src="{{ crumb.icon }}">{{ crumb.name }}</span>
+            {% endfor %}
+        </div>
+
+        <!-- EDITOR -->
+        <div class="editor-area">
+        <div class="editor">
+            <!-- Active line highlight (behind everything) -->
+            <div class="editor-content" style="position: relative;">
+                <div class="active-line-highlight"></div>
+                <div class="line-numbers" style="position: relative; z-index: 1;">
+                    <div class="active-line-gutter-highlight"></div>
+                    {% for i in line_numbers %}
+                    <div class="line-number {{ 'active-line' if i == active_line else '' }}">{{ i }}</div>
+                    {% endfor %}
+                </div>
+                <div class="code-area" style="position: relative; z-index: 1;">
+                    <pre><code class="language-{{ language }}">{{ code }}</code></pre>
+                </div>
+            </div>
+            <!-- Scrollbar -->
+            <div class="scroll-decoration">
+                <div class="scrollbar-thumb"></div>
+            </div>
+        </div>
+
+        <!-- MINIMAP -->
+        <div class="minimap">
+            <div class="minimap-viewport"></div>
+            <div class="minimap-canvas">
+                {% for ml in minimap_lines %}
+                <div class="minimap-line">
+                    {% for block in ml %}
+                    <span class="minimap-block" style="width: {{ block.width }}px; background: {{ block.color }};"></span>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        </div>
+    </div><!-- /right-panel -->
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+    <div class="statusbar-left">
+        <span class="statusbar-remote"><span class="codicon codicon-remote"></span></span>
+        <span class="statusbar-item"><span class="codicon codicon-git-branch"></span> {{ git_branch }}</span>
+        <span class="statusbar-item"><span class="codicon codicon-error"></span> 0 &nbsp;<span class="codicon codicon-warning"></span> 0</span>
+    </div>
+    <div class="statusbar-right">
+        <span class="statusbar-item">Ln {{ active_line }}, Col 1</span>
+        <span class="statusbar-item">Spaces: 4</span>
+        <span class="statusbar-item">{{ encoding }}</span>
+        <span class="statusbar-item">LF</span>
+        <span class="statusbar-item">{{ language_display }}</span>
+        <span class="statusbar-item"><span class="codicon codicon-bell"></span></span>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    hljs.highlightAll();
+});
+</script>
+</body>
+</html>

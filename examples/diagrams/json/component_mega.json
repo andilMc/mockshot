@@ -1,0 +1,33 @@
+{
+  "components": [
+    {"name": "Web Frontend", "stereotype": "webapp"},
+    {"name": "Mobile App", "stereotype": "mobile"},
+    {"name": "API Gateway", "stereotype": "service"},
+    {"name": "Auth Service", "stereotype": "service"},
+    {"name": "User Service"},
+    {"name": "Order Service"},
+    {"name": "Notification Service", "stereotype": "service"},
+    {"name": "PostgreSQL", "stereotype": "database"},
+    {"name": "Redis Cache", "stereotype": "cache"},
+    {"name": "Message Queue", "stereotype": "infrastructure"}
+  ],
+  "interfaces": [
+    {"name": "REST API", "component": "API Gateway"},
+    {"name": "OAuth2", "component": "Auth Service"},
+    {"name": "SMTP", "component": "Notification Service"}
+  ],
+  "dependencies": [
+    {"from": "Web Frontend", "to": "API Gateway", "label": "HTTPS"},
+    {"from": "Mobile App", "to": "API Gateway", "label": "HTTPS"},
+    {"from": "API Gateway", "to": "Auth Service", "label": "JWT"},
+    {"from": "API Gateway", "to": "User Service"},
+    {"from": "API Gateway", "to": "Order Service"},
+    {"from": "User Service", "to": "PostgreSQL", "label": "JDBC"},
+    {"from": "Order Service", "to": "PostgreSQL", "label": "JDBC"},
+    {"from": "Order Service", "to": "Message Queue", "label": "AMQP"},
+    {"from": "Message Queue", "to": "Notification Service"},
+    {"from": "Auth Service", "to": "Redis Cache", "label": "sessions"},
+    {"from": "User Service", "to": "Redis Cache", "label": "cache"},
+    {"from": "Notification Service", "to": "User Service", "label": "lookup"}
+  ]
+}

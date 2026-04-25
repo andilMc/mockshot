@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url(data:font/ttf;base64,{{ jetbrains_mono_b64 }}) format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+    width: {{ width }}px;
+    height: {{ height }}px;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    {% if theme == 'dark' %}
+    background: #202124;
+    {% else %}
+    background: #dee1e6;
+    {% endif %}
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ════════════════════════════════════════
+   TAB STRIP
+   ════════════════════════════════════════ */
+.tab-strip {
+    height: 38px;
+    {% if theme == 'dark' %}
+    background: #202124;
+    {% else %}
+    background: #dee1e6;
+    {% endif %}
+    display: flex;
+    align-items: flex-end;
+    padding: 0 8px 0 80px; /* leave space on left for system or drag */
+    position: relative;
+    user-select: none;
+}
+
+/* Tab dropdown chevron (left of tabs) */
+.tab-dropdown {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-right: 4px;
+    margin-bottom: 2px;
+    flex-shrink: 0;
+    {% if theme == 'dark' %}
+    color: #9aa0a6;
+    {% else %}
+    color: #5f6368;
+    {% endif %}
+}
+.tab-dropdown svg { width: 16px; height: 16px; }
+
+/* Individual tab */
+.tab {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 12px;
+    border-radius: 10px 10px 0 0;
+    min-width: 60px;
+    max-width: 240px;
+    gap: 8px;
+    cursor: default;
+    position: relative;
+    {% if theme == 'dark' %}
+    color: #9aa0a6;
+    background: transparent;
+    {% else %}
+    color: #5f6368;
+    background: transparent;
+    {% endif %}
+}
+.tab.active {
+    {% if theme == 'dark' %}
+    background: #292b2e;
+    color: #e8eaed;
+    {% else %}
+    background: #ffffff;
+    color: #202124;
+    {% endif %}
+}
+
+/* Tab favicon — globe icon */
+.tab-favicon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    {% if theme == 'dark' %}
+    color: #9aa0a6;
+    {% else %}
+    color: #5f6368;
+    {% endif %}
+}
+.tab-favicon svg { width: 16px; height: 16px; }
+
+.tab-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 400;
+}
+.tab-close {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    flex-shrink: 0;
+    opacity: 0;
+}
+.tab.active .tab-close { opacity: 0.6; }
+.tab-close svg { width: 8px; height: 8px; }
+
+/* Tab separator lines */
+.tab-separator {
+    width: 1px;
+    height: 16px;
+    margin-bottom: 8px;
+    {% if theme == 'dark' %}
+    background: #3c4043;
+    {% else %}
+    background: #c4c7c5;
+    {% endif %}
+    flex-shrink: 0;
+}
+
+/* New tab + button */
+.tab-new {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-left: 4px;
+    margin-bottom: 3px;
+    flex-shrink: 0;
+    {% if theme == 'dark' %}
+    color: #9aa0a6;
+    {% else %}
+    color: #5f6368;
+    {% endif %}
+}
+.tab-new svg { width: 16px; height: 16px; }
+
+/* Window controls */
+.window-buttons {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 38px;
+    display: flex;
+}
+.win-btn {
+    width: 46px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    {% if theme == 'dark' %}
+    color: #9aa0a6;
+    {% else %}
+    color: #5f6368;
+    {% endif %}
+}
+.win-btn svg { width: 10px; height: 10px; }
+
+/* ════════════════════════════════════════
+   TOOLBAR / OMNIBOX
+   ════════════════════════════════════════ */
+.toolbar {
+    height: 42px;
+    {% if theme == 'dark' %}
+    background: #292b2e;
+    {% else %}
+    background: #ffffff;
+    {% endif %}
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 0;
+    margin-right: 6px;
+    flex-shrink: 0;
+}
+.nav-btn {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    {% if theme == 'dark' %}
+    color: #e8eaed;
+    {% else %}
+    color: #444746;
+    {% endif %}
+}
+.nav-btn svg { width: 20px; height: 20px; }
+.nav-btn.disabled { opacity: 0.3; }
+
+/* Address bar (Omnibox) */
+.address-bar {
+    flex: 1;
+    height: 34px;
+    {% if theme == 'dark' %}
+    background: #303134;
+    {% else %}
+    background: #f1f3f4;
+    {% endif %}
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px 0 14px;
+    gap: 8px;
+    margin-right: 4px;
+}
+
+/* Info/tune icon (left of URL) */
+.omnibox-info {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    {% if theme == 'dark' %}
+    color: #9aa0a6;
+    {% else %}
+    color: #444746;
+    {% endif %}
+}
+.omnibox-info svg { width: 18px; height: 18px; }
+
+.url-text {
+    flex: 1;
+    font-size: 14px;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.url-domain {
+    {% if theme == 'dark' %}
+    color: #e8eaed;
+    {% else %}
+    color: #202124;
+    {% endif %}
+}
+.url-path {
+    {% if theme == 'dark' %}
+    color: #9aa0a6;
+    {% else %}
+    color: #5f6368;
+    {% endif %}
+}
+
+/* Star bookmark (right side of address bar) */
+.omnibox-star {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    {% if theme == 'dark' %}
+    color: #9aa0a6;
+    {% else %}
+    color: #444746;
+    {% endif %}
+}
+.omnibox-star svg { width: 18px; height: 18px; }
+
+/* Toolbar right actions */
+.toolbar-actions {
+    display: flex;
+    gap: 0;
+    flex-shrink: 0;
+    align-items: center;
+}
+.toolbar-btn {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    {% if theme == 'dark' %}
+    color: #e8eaed;
+    {% else %}
+    color: #444746;
+    {% endif %}
+}
+.toolbar-btn svg { width: 18px; height: 18px; }
+
+/* Profile avatar */
+.profile-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    margin-left: 2px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    {% if theme == 'dark' %}
+    background: #5f6368;
+    color: #e8eaed;
+    {% else %}
+    background: #1a73e8;
+    color: #ffffff;
+    {% endif %}
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Three dots menu */
+.menu-dots {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-left: 2px;
+    {% if theme == 'dark' %}
+    color: #e8eaed;
+    {% else %}
+    color: #444746;
+    {% endif %}
+}
+.menu-dots svg { width: 18px; height: 18px; }
+
+/* ════════════════════════════════════════
+   CONTENT AREA
+   ════════════════════════════════════════ */
+.content {
+    {% if theme == 'dark' %}
+    background: #1e1e1e;
+    color: #e8eaed;
+    border-top: 1px solid #3c4043;
+    {% else %}
+    background: #ffffff;
+    color: #202124;
+    border-top: 1px solid #dadce0;
+    {% endif %}
+    height: calc({{ height }}px - 38px - 42px);
+    padding: 16px 20px;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 20px;
+}
+.content pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* JSON syntax colors */
+{% if theme == 'dark' %}
+.json-key { color: #9cdcfe; }
+.json-string { color: #ce9178; }
+.json-number { color: #b5cea8; }
+.json-bool { color: #569cd6; }
+.json-null { color: #569cd6; }
+.json-punct { color: #d4d4d4; }
+{% else %}
+.json-key { color: #660099; }
+.json-string { color: #008000; }
+.json-number { color: #098658; }
+.json-bool { color: #0000ff; }
+.json-null { color: #0000ff; }
+.json-punct { color: #202124; }
+{% endif %}
+</style>
+</head>
+<body>
+
+<!-- ═══════ TAB STRIP ═══════ -->
+<div class="tab-strip">
+    <!-- Tab search/chevron dropdown -->
+    <div class="tab-dropdown">
+        <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+
+    <!-- Active tab -->
+    <div class="tab active">
+        <div class="tab-favicon">
+            <!-- Globe favicon -->
+            <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/>
+                <ellipse cx="12" cy="12" rx="4" ry="9.5" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M3 12h18" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M4.5 7.5h15M4.5 16.5h15" stroke="currentColor" stroke-width="1"/>
+            </svg>
+        </div>
+        <span class="tab-title">{{ page_title }}</span>
+        <span class="tab-close">
+            <svg viewBox="0 0 10 10" fill="none">
+                <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+        </span>
+    </div>
+
+    <!-- New tab button -->
+    <div class="tab-new">
+        <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <!-- Window controls -->
+    <div class="window-buttons">
+        <div class="win-btn">
+            <svg viewBox="0 0 10 1"><rect fill="currentColor" width="10" height="1"/></svg>
+        </div>
+        <div class="win-btn">
+            <svg viewBox="0 0 10 10"><rect fill="none" stroke="currentColor" stroke-width="1" x="0.5" y="0.5" width="9" height="9"/></svg>
+        </div>
+        <div class="win-btn">
+            <svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0l-10 10" stroke="currentColor" stroke-width="1.2"/></svg>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════ TOOLBAR ═══════ -->
+<div class="toolbar">
+    <!-- Navigation buttons: back, forward, reload -->
+    <div class="nav-buttons">
+        <div class="nav-btn disabled">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M20 12H4m0 0l6-6m-6 6l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <div class="nav-btn disabled">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 12h16m0 0l-6-6m6 6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <div class="nav-btn">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Address bar / Omnibox -->
+    <div class="address-bar">
+        <!-- Tune/info icon -->
+        <span class="omnibox-info">
+            <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                <path d="M12 2v7.5M12 14.5V22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="6" cy="7" r="1.5" fill="currentColor"/>
+                <path d="M6 2v3M6 9v13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="18" cy="17" r="1.5" fill="currentColor"/>
+                <path d="M18 2v13M18 19v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </span>
+        <!-- URL -->
+        <span class="url-text">
+            <span class="url-domain">{{ url_domain }}</span><span class="url-path">{{ url_path }}</span>
+        </span>
+        <!-- Star/bookmark -->
+        <span class="omnibox-star">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.27 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+            </svg>
+        </span>
+    </div>
+
+    <!-- Right toolbar actions -->
+    <div class="toolbar-actions">
+        <!-- Download icon -->
+        <div class="toolbar-btn">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" fill="currentColor"/>
+            </svg>
+        </div>
+        <!-- Extensions / puzzle piece -->
+        <div class="toolbar-btn">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z" fill="currentColor"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Profile avatar -->
+    <div class="profile-avatar">A</div>
+
+    <!-- Three dots menu -->
+    <div class="menu-dots">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="1.8" fill="currentColor"/>
+            <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+            <circle cx="12" cy="19" r="1.8" fill="currentColor"/>
+        </svg>
+    </div>
+</div>
+
+<!-- ═══════ CONTENT ═══════ -->
+<div class="content">
+    <pre>{{ content_html }}</pre>
+</div>
+
+</body>
+</html>

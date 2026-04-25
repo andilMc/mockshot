@@ -1,0 +1,7 @@
+{
+  "browser": "chrome",
+  "theme": "light",
+  "url": "https://example.com/api/data",
+  "title": "API Response",
+  "content_path": "examples/resp.json"
+}

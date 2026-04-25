@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url(data:font/ttf;base64,{{ jetbrains_mono_b64 }}) format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+    width: {{ width }}px;
+    height: {{ height }}px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+    {% if theme == 'dark' %}
+    background: #2b2b2b;
+    {% else %}
+    background: #f5f5f5;
+    {% endif %}
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ════════════════════════════════════════
+   TOOLBAR (unified bar)
+   ════════════════════════════════════════ */
+.toolbar {
+    height: 42px;
+    {% if theme == 'dark' %}
+    background: #38383a;
+    border-bottom: 1px solid #2a2a2a;
+    {% else %}
+    background: #f5f5f5;
+    border-bottom: 1px solid #d5d5d5;
+    {% endif %}
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    position: relative;
+    user-select: none;
+}
+
+/* Traffic lights */
+.traffic-lights {
+    display: flex;
+    gap: 8px;
+    margin-right: 14px;
+    flex-shrink: 0;
+}
+.traffic-light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    position: relative;
+}
+.tl-close { background: #ff5f57; }
+.tl-minimize { background: #ffbd2e; }
+.tl-maximize { background: #28c840; }
+.traffic-light::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.12);
+}
+
+/* Toolbar icon buttons */
+.tb-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    flex-shrink: 0;
+    {% if theme == 'dark' %}
+    color: #b0b0b0;
+    {% else %}
+    color: #666666;
+    {% endif %}
+}
+.tb-btn svg { width: 16px; height: 16px; }
+.tb-btn.disabled { opacity: 0.3; }
+
+/* Left toolbar group */
+.toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+/* Address bar (Smart Search Field) — centered */
+.address-bar {
+    flex: 1;
+    height: 28px;
+    max-width: 380px;
+    margin: 0 auto;
+    {% if theme == 'dark' %}
+    background: #1d1d1d;
+    border: 1px solid #4a4a4a;
+    {% else %}
+    background: #ffffff;
+    border: 1px solid #c8c8c8;
+    box-shadow: 0 0.5px 1px rgba(0,0,0,0.04);
+    {% endif %}
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    gap: 5px;
+}
+.lock-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    {% if theme == 'dark' %}
+    color: #888;
+    {% else %}
+    color: #999;
+    {% endif %}
+}
+.lock-icon svg { width: 11px; height: 11px; }
+.url-text {
+    font-size: 12.5px;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    {% if theme == 'dark' %}
+    color: #e0e0e0;
+    {% else %}
+    color: #333333;
+    {% endif %}
+}
+
+/* Right toolbar group */
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+/* ════════════════════════════════════════
+   TAB BAR
+   ════════════════════════════════════════ */
+.tab-bar {
+    height: 30px;
+    {% if theme == 'dark' %}
+    background: #2b2b2b;
+    border-bottom: 1px solid #222;
+    {% else %}
+    background: #ebebeb;
+    border-bottom: 1px solid #d0d0d0;
+    {% endif %}
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    overflow: hidden;
+}
+
+.tab {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    gap: 6px;
+    cursor: default;
+    min-width: 50px;
+    max-width: 220px;
+    flex-shrink: 0;
+    position: relative;
+    {% if theme == 'dark' %}
+    color: #999;
+    background: transparent;
+    {% else %}
+    color: #555;
+    background: transparent;
+    {% endif %}
+}
+.tab.active {
+    {% if theme == 'dark' %}
+    background: #4a4a4a;
+    color: #ffffff;
+    {% else %}
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 0.5px 2px rgba(0,0,0,0.08);
+    {% endif %}
+}
+
+/* Tab separator */
+.tab-sep {
+    width: 1px;
+    height: 14px;
+    flex-shrink: 0;
+    {% if theme == 'dark' %}
+    background: #444;
+    {% else %}
+    background: #c8c8c8;
+    {% endif %}
+}
+
+.tab-favicon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    {% if theme == 'dark' %}
+    color: #999;
+    {% else %}
+    color: #777;
+    {% endif %}
+}
+.tab-favicon svg { width: 14px; height: 14px; }
+
+.tab-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 400;
+}
+.tab-close {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    flex-shrink: 0;
+    opacity: 0;
+    {% if theme == 'dark' %}
+    color: #999;
+    {% else %}
+    color: #777;
+    {% endif %}
+}
+.tab.active .tab-close { opacity: 0.6; }
+.tab-close svg { width: 7px; height: 7px; }
+
+/* ════════════════════════════════════════
+   CONTENT AREA
+   ════════════════════════════════════════ */
+.content {
+    {% if theme == 'dark' %}
+    background: #1e1e1e;
+    color: #e8e8e8;
+    {% else %}
+    background: #ffffff;
+    color: #1d1d1f;
+    {% endif %}
+    height: calc({{ height }}px - 42px - 30px);
+    padding: 16px 20px;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', 'SF Mono', 'Menlo', monospace;
+    font-size: 13px;
+    line-height: 20px;
+}
+.content pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* JSON syntax colors */
+{% if theme == 'dark' %}
+.json-key { color: #9cdcfe; }
+.json-string { color: #ce9178; }
+.json-number { color: #b5cea8; }
+.json-bool { color: #569cd6; }
+.json-null { color: #569cd6; }
+.json-punct { color: #d4d4d4; }
+{% else %}
+.json-key { color: #881280; }
+.json-string { color: #1a1aa6; }
+.json-number { color: #098658; }
+.json-bool { color: #0d22aa; }
+.json-null { color: #0d22aa; }
+.json-punct { color: #1d1d1f; }
+{% endif %}
+</style>
+</head>
+<body>
+
+<!-- ═══════ TOOLBAR ═══════ -->
+<div class="toolbar">
+    <!-- Traffic lights -->
+    <div class="traffic-lights">
+        <div class="traffic-light tl-close"></div>
+        <div class="traffic-light tl-minimize"></div>
+        <div class="traffic-light tl-maximize"></div>
+    </div>
+
+    <!-- Left buttons -->
+    <div class="toolbar-left">
+        <!-- Sidebar toggle -->
+        <div class="tb-btn">
+            <svg viewBox="0 0 16 16" fill="none">
+                <rect x="1.5" y="2" width="13" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+                <line x1="5.5" y1="2" x2="5.5" y2="14" stroke="currentColor" stroke-width="1.2"/>
+            </svg>
+        </div>
+        <!-- Back -->
+        <div class="tb-btn disabled">
+            <svg viewBox="0 0 16 16" fill="none">
+                <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <!-- Forward -->
+        <div class="tb-btn disabled">
+            <svg viewBox="0 0 16 16" fill="none">
+                <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <!-- Shield / Privacy -->
+        <div class="tb-btn">
+            <svg viewBox="0 0 16 16" fill="none">
+                <path d="M8 1.5L2.5 4v4c0 3.5 2.5 5.5 5.5 7 3-1.5 5.5-3.5 5.5-7V4L8 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Address bar -->
+    <div class="address-bar">
+        <span class="lock-icon">
+            <svg viewBox="0 0 12 12" fill="none">
+                <rect x="2" y="5.5" width="8" height="5" rx="1" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M4 5.5V4a2 2 0 114 0v1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+            </svg>
+        </span>
+        <span class="url-text">{{ url_display }}</span>
+    </div>
+
+    <!-- Right buttons -->
+    <div class="toolbar-right">
+        <!-- Share -->
+        <div class="tb-btn">
+            <svg viewBox="0 0 16 16" fill="none">
+                <path d="M8 1.5v9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M5 4.5L8 1.5l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3 8.5v5c0 .6.4 1 1 1h8c.6 0 1-.4 1-1v-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <!-- Download -->
+        <div class="tb-btn">
+            <svg viewBox="0 0 16 16" fill="none">
+                <path d="M8 2v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M5 7.5L8 10.5l3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3 12v1.5c0 .6.4 1 1 1h8c.6 0 1-.4 1-1V12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <!-- Tabs overview (grid) -->
+        <div class="tb-btn">
+            <svg viewBox="0 0 16 16" fill="none">
+                <rect x="1.5" y="1.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.1"/>
+                <rect x="9.5" y="1.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.1"/>
+                <rect x="1.5" y="9.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.1"/>
+                <rect x="9.5" y="9.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.1"/>
+            </svg>
+        </div>
+        <!-- New tab + -->
+        <div class="tb-btn">
+            <svg viewBox="0 0 16 16" fill="none">
+                <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════ TAB BAR ═══════ -->
+<div class="tab-bar">
+    <!-- Active tab -->
+    <div class="tab active">
+        <div class="tab-favicon">
+            <svg viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1"/>
+                <ellipse cx="8" cy="8" rx="2.8" ry="6.5" stroke="currentColor" stroke-width="1"/>
+                <line x1="1.5" y1="8" x2="14.5" y2="8" stroke="currentColor" stroke-width="1"/>
+                <line x1="2.5" y1="5" x2="13.5" y2="5" stroke="currentColor" stroke-width="0.7"/>
+                <line x1="2.5" y1="11" x2="13.5" y2="11" stroke="currentColor" stroke-width="0.7"/>
+            </svg>
+        </div>
+        <span class="tab-title">{{ page_title }}</span>
+        <span class="tab-close">
+            <svg viewBox="0 0 10 10" fill="none">
+                <path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+        </span>
+    </div>
+</div>
+
+<!-- ═══════ CONTENT ═══════ -->
+<div class="content">
+    <pre>{{ content_html }}</pre>
+</div>
+
+</body>
+</html>

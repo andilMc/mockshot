@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mockshot"
+version = "1.0.0"
+description = "Generate pixel-perfect fake screenshots for university reports"
+requires-python = ">=3.9"
+dependencies = [
+    "click>=8.0",
+    "jinja2>=3.1",
+    "playwright>=1.40",
+]
+
+[project.scripts]
+mockshot = "mockshot.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mockshot*"]
+
+[tool.setuptools.package-data]
+mockshot = [
+    "html_templates/*.html",
+    "assets/**/*",
+    "assets/fonts/*.ttf",
+    "assets/icons/*.svg",
+    "assets/*.ttf",
+    "assets/*.svg",
+    "assets/*.css",
+]

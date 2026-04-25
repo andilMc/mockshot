@@ -1,0 +1,33 @@
+{
+  "root": "mockshot",
+  "tabs": ["vscode.py", "cli.py", "core.py"],
+  "active_file": {
+    "name": "cli.py",
+    "language": "python",
+    "content_path": "mockshot/cli.py",
+    "visible_lines": [25, 70]
+  },
+  "git_branch": "main",
+  "tree": [
+    { "name": ".claude", "open": false, "children": [] },
+    { "name": "examples", "open": false, "children": [] },
+    { "name": "mockshot", "open": true, "children": [
+      { "name": "assets", "open": false, "children": [] },
+      { "name": "html_templates", "open": false, "children": [] },
+      { "name": "templates", "open": true, "children": [
+        { "name": "__init__.py" },
+        { "name": "browser.py" },
+        { "name": "terminal.py" },
+        { "name": "vscode.py" }
+      ]},
+      { "name": "__init__.py" },
+      { "name": "asset_loader.py" },
+      { "name": "cli.py" },
+      { "name": "core.py" },
+      { "name": "renderer.py" }
+    ]},
+    { "name": ".gitignore" },
+    { "name": "pyproject.toml" },
+    { "name": "README.md" }
+  ]
+}

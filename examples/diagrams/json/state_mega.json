@@ -1,0 +1,30 @@
+{
+  "states": [
+    {"name": "start", "type": "initial"},
+    {"name": "Idle", "type": "state"},
+    {"name": "En attente", "type": "state", "actions": ["entry/afficher message"]},
+    {"name": "Validation", "type": "state", "actions": ["do/vérifier données", "exit/logger résultat"]},
+    {"name": "En cours", "type": "state", "actions": ["entry/initialiser", "do/traiter requête"]},
+    {"name": "En pause", "type": "state"},
+    {"name": "Terminé", "type": "state", "actions": ["entry/notifier utilisateur"]},
+    {"name": "Erreur", "type": "state", "actions": ["entry/logger erreur", "do/afficher détails"]},
+    {"name": "Annulé", "type": "state"},
+    {"name": "end", "type": "final"}
+  ],
+  "transitions": [
+    {"from": "start", "to": "Idle"},
+    {"from": "Idle", "to": "En attente", "label": "soumettre"},
+    {"from": "En attente", "to": "Validation", "label": "valider [données complètes]"},
+    {"from": "Validation", "to": "En cours", "label": "accepter / lancer traitement"},
+    {"from": "Validation", "to": "Erreur", "label": "rejeter [données invalides]"},
+    {"from": "En cours", "to": "En pause", "label": "suspendre"},
+    {"from": "En pause", "to": "En cours", "label": "reprendre"},
+    {"from": "En cours", "to": "Terminé", "label": "terminer"},
+    {"from": "En cours", "to": "Erreur", "label": "échouer"},
+    {"from": "Erreur", "to": "En attente", "label": "réessayer"},
+    {"from": "Erreur", "to": "Annulé", "label": "abandonner"},
+    {"from": "En attente", "to": "Annulé", "label": "annuler"},
+    {"from": "Terminé", "to": "end"},
+    {"from": "Annulé", "to": "end"}
+  ]
+}

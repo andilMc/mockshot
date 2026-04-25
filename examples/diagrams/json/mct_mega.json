@@ -1,0 +1,76 @@
+{
+  "processes": [
+    {
+      "name": "Traitement commande",
+      "operations": ["Vérifier stock", "Calculer total", "Appliquer remise"]
+    },
+    {
+      "name": "Validation paiement",
+      "operations": ["Vérifier solvabilité", "Autoriser transaction"]
+    },
+    {
+      "name": "Préparation expédition",
+      "operations": ["Emballer produits", "Générer bon de livraison"]
+    },
+    {
+      "name": "Gestion retour",
+      "operations": ["Vérifier état produit", "Calculer remboursement"]
+    },
+    {
+      "name": "Facturation",
+      "operations": ["Émettre facture", "Enregistrer comptabilité"]
+    },
+    {
+      "name": "Notification client",
+      "operations": ["Envoyer email", "Mettre à jour suivi"]
+    }
+  ],
+  "events": [
+    {"name": "Commande reçue"},
+    {"name": "Stock disponible"},
+    {"name": "Paiement reçu"},
+    {"name": "Retour demandé"},
+    {"name": "Livraison confirmée"},
+    {"name": "Relance fournisseur"},
+    {"name": "Demande annulation"},
+    {"name": "Seuil stock atteint"}
+  ],
+  "results": [
+    {"name": "Commande validée"},
+    {"name": "Commande refusée"},
+    {"name": "Paiement accepté"},
+    {"name": "Paiement refusé"},
+    {"name": "Colis expédié"},
+    {"name": "Remboursement émis"},
+    {"name": "Facture émise"},
+    {"name": "Client notifié"},
+    {"name": "Retour refusé"}
+  ],
+  "flows": [
+    {"from": "Commande reçue", "to": "Traitement commande"},
+    {"from": "Traitement commande", "to": "Commande validée"},
+    {"from": "Traitement commande", "to": "Commande refusée"},
+    {"from": "Commande validée", "to": "Validation paiement"},
+    {"from": "Paiement reçu", "to": "Validation paiement"},
+    {"from": "Validation paiement", "to": "Paiement accepté"},
+    {"from": "Validation paiement", "to": "Paiement refusé"},
+    {"from": "Paiement accepté", "to": "Préparation expédition"},
+    {"from": "Préparation expédition", "to": "Colis expédié"},
+    {"from": "Colis expédié", "to": "Facturation"},
+    {"from": "Facturation", "to": "Facture émise"},
+    {"from": "Facture émise", "to": "Notification client"},
+    {"from": "Livraison confirmée", "to": "Notification client"},
+    {"from": "Notification client", "to": "Client notifié"},
+    {"from": "Retour demandé", "to": "Gestion retour"},
+    {"from": "Gestion retour", "to": "Remboursement émis"},
+    {"from": "Gestion retour", "to": "Retour refusé"},
+    {"from": "Seuil stock atteint", "to": "Notification client"}
+  ],
+  "sync": [
+    {
+      "name": "ET",
+      "inputs": ["Commande reçue", "Stock disponible"],
+      "output": "Traitement commande"
+    }
+  ]
+}
