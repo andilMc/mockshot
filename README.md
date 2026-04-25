@@ -8,15 +8,33 @@ Generate pixel-perfect fake screenshots of **VS Code**, **Chrome**, **Safari**, 
 
 | VS Code | Chrome Light | Safari Light |
 |---------|-------------|--------------|
-| ![vscode](examples/vscode_dark.png) | ![chrome](examples/chrome_light.png) | ![safari](examples/safari_light.png) |
+| ![vscode](examples/screenshots/vscode_dark.png) | ![chrome](examples/screenshots/chrome_light.png) | ![safari](examples/screenshots/safari_light.png) |
 
 | Chrome Dark | Safari Dark |
 |-------------|-------------|
-| ![chrome-dark](examples/chrome_dark.png) | ![safari-dark](examples/safari_dark.png) |
+| ![chrome-dark](examples/screenshots/chrome_dark.png) | ![safari-dark](examples/screenshots/safari_dark.png) |
 
 | Linux Terminal | macOS Terminal | Windows Terminal |
 |----------------|----------------|------------------|
-| ![linux](examples/terminal_linux.png) | ![macos](examples/terminal_macos.png) | ![windows](examples/terminal_windows.png) |
+| ![linux](examples/screenshots/terminal_linux.png) | ![macos](examples/screenshots/terminal_macos.png) | ![windows](examples/screenshots/terminal_windows.png) |
+
+## Diagrams (Hand-drawn)
+
+| Gantt | MCD (Merise) | UML Class |
+|-------|-------------|-----------|
+| ![gantt](examples/screenshots/gantt.png) | ![mcd](examples/diagrams/mcd.png) | ![class](examples/diagrams/class.png) |
+
+| MCC | MCT | MLD |
+|-----|-----|-----|
+| ![mcc](examples/diagrams/mcc.png) | ![mct](examples/diagrams/mct.png) | ![mld](examples/diagrams/mld.png) |
+
+| Use Case | Sequence | Activity |
+|----------|----------|----------|
+| ![usecase](examples/diagrams/usecase.png) | ![sequence](examples/diagrams/sequence.png) | ![activity](examples/diagrams/activity.png) |
+
+| State Machine | Component | Deployment |
+|---------------|-----------|------------|
+| ![state](examples/diagrams/state.png) | ![component](examples/diagrams/component.png) | ![deployment](examples/diagrams/deployment.png) |
 
 ## Requirements
 

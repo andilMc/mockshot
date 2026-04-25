@@ -5,13 +5,35 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mockshot"
 version = "1.0.0"
-description = "Generate pixel-perfect fake screenshots for university reports"
+description = "Generate pixel-perfect fake screenshots of VS Code, Chrome, Safari, Terminal and hand-drawn diagrams (Merise + UML)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "andilMc"}]
 requires-python = ">=3.9"
+keywords = ["screenshot", "mockup", "vscode", "diagram", "uml", "merise", "gantt", "hand-drawn"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Software Development :: Documentation",
+]
 dependencies = [
     "click>=8.0",
     "jinja2>=3.1",
     "playwright>=1.40",
 ]
+
+[project.urls]
+Homepage = "https://github.com/andilMc/mockshot"
+Repository = "https://github.com/andilMc/mockshot"
+Issues = "https://github.com/andilMc/mockshot/issues"
 
 [project.scripts]
 mockshot = "mockshot.cli:main"
